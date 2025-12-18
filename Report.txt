@@ -1,0 +1,36 @@
+﻿Assignment 3: RAG System for Manufacturing Products Student Report
+Section 1: Metadata about Document Chunks
+* Chunking Method: RecursiveCharacterTextSplitter (from LangChain).
+* Splitter Details: The text was split recursively using standard separators (\n\n, \n, " ", "") to preserve paragraph structure.
+* Chunk Size: 1000 characters.
+   * Reasoning: Selected to capture complete technical procedures (like removal steps) within a single context window without cutting off instructions.
+* Chunk Overlap: 200 characters.
+   * Reasoning: Used to ensure semantic continuity between chunks, preventing sentences from being split in a way that loses meaning at the boundaries.
+* Preprocessing: Used PDFPlumberLoader. This loader was chosen because it handles layout-heavy PDFs (like manuals with tables and headers) better than standard text loaders, ensuring cleaner raw text input.
+Section 2: Database Details
+* Database Used: ChromaDB (Local/Ephemeral Vector Store).
+* Embedding Model: sentence-transformers/all-MiniLM-L6-v2.
+   * Details: A lightweight, high-performance model optimized for semantic search on CPU.
+* Performance Metrics:
+   * DB Loading Time: 28.93 seconds (processed 174 chunks).
+   * Total Response Latency (Retrieval + Generation): 21.83 seconds.
+   * Hardware: Executed on Google Colab (CPU-only mode for stability).
+Section 3: LLM Model Evaluation Parameters
+* Model Used: google/flan-t5-large.
+   * Type: Encoder-Decoder (Seq2Seq) model, 780M parameters.
+* Decoding Strategy:
+   * Temperature: 0.1 (Set low to minimize hallucination and ensure factual consistency with the manual).
+   * Repetition Penalty: 1.15 (To prevent the model from repeating the same sentence).
+   * Max Length: 512 tokens.
+* Prompt Strategy: Used a "Stuff" chain (chain_type="stuff"), which concatenates the retrieved chunks directly into the prompt context.
+Section 4: Experiment Results
+Experiment 1: Hard Drive Removal
+* User Query: "How do I remove the hard drive?"
+* Retrieved Context:
+   * Chunk 1: Page 28 ("Removing the Hard Drive... 1. Follow the procedures...")
+   * Chunk 2: Page 30 ("Removing The Optical Drive...")
+   * Chunk 3: Page 3 (Table of Contents ref).
+* Retrieval Analysis: The retriever successfully identified Page 28 as the top result, which contains the exact instructions.
+* Generated Answer:
+"1. Follow the procedures in Before Working On Your Computer. 2. Remove the Battery. 3. Remove the screws that secure the hard drive to the computer. 4. Slide and remove the hard drive out of the computer. 5. Remove the screw that secures the hard drive caddy to the hard drive."
+* Result Verification: The answer is factually correct and matches the retrieved text exactly.
